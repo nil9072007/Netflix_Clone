@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Subscribe{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Choose Your Subscription Plan</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card text-center">
+                                <div class="card-header">
+                                    <h5>Level 1</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h3 class="card-title">£4.99<span class="text-muted">/month</span></h3>
+                                    <ul class="list-unstyled mt-3 mb-4">
+                                        <li>Single Device</li>
+                                        <li>No Downloads</li>
+                                        <li>HD Quality</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-center border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h5>Level 2</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h3 class="card-title">£7.99<span class="text-muted">/month</span></h3>
+                                    <ul class="list-unstyled mt-3 mb-4">
+                                        <li>Single Device</li>
+                                        <li>Downloads</li>
+                                        <li>Full HD Quality</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-center">
+                                <div class="card-header">
+                                    <h5>Level 3</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h3 class="card-title">£9.99<span class="text-muted">/month</span></h3>
+                                    <ul class="list-unstyled mt-3 mb-4">
+                                        <li>3 Devices</li>
+                                        <li>Downloads</li>
+                                        <li>4K Ultra HD</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.subscription_level.label(class="form-label") }}
+                            {{ form.subscription_level(class="form-select") }}
+                            {% if form.subscription_level.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.subscription_level.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.currency.label(class="form-label") }}
+                            {{ form.currency(class="form-select") }}
+                            {% if form.currency.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.currency.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="mt-4 mb-3">Payment Information</h5>
+                        
+                        <div class="mb-3">
+                            {{ form.payment_type.label(class="form-label") }}
+                            {{ form.payment_type(class="form-select") }}
+                            {% if form.payment_type.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.payment_type.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.card_number.label(class="form-label") }}
+                            {{ form.card_number(class="form-control", placeholder="1234 5678 9012 3456") }}
+                            {% if form.card_number.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.card_number.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.expiry_date.label(class="form-label") }}
+                                {{ form.expiry_date(class="form-control", placeholder="MM/YY") }}
+                                {% if form.expiry_date.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.expiry_date.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.cvv.label(class="form-label") }}
+                                {{ form.cvv(class="form-control", placeholder="123") }}
+                                {% if form.cvv.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.cvv.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            {{ form.cardholder_name.label(class="form-label") }}
+                            {{ form.cardholder_name(class="form-control", placeholder="John Doe") }}
+                            {% if form.cardholder_name.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.cardholder_name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

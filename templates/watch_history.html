@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Watch History{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Watch History</h1>
+    
+    {% if history %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Category</th>
+                        <th>Watch Date</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ item.movie.poster_url }}" alt="{{ item.movie.title }}" style="width: 50px; height: 75px; object-fit: cover; margin-right: 10px;">
+                                <a href="{{ url_for('movie_detail', movie_id=item.movie.id) }}">{{ item.movie.title }}</a>
+                            </div>
+                        </td>
+                        <td>{{ item.movie.category.name }}</td>
+                        <td>{{ item.watch_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ item.watch_duration }} min</td>
+                        <td>
+                            {% if item.completed %}
+                                <span class="badge bg-success">Completed</span>
+                            {% else %}
+                                <span class="badge bg-warning">In Progress</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('watch_movie', movie_id=item.movie.id) }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-play"></i> Watch
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <p>You haven't watched any movies yet.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Movies</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

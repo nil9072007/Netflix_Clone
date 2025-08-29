@@ -1,0 +1,4 @@
+In watch_history (http://127.0.0.1:5000/watch_history) the catagory menu is not showing
+Need to fix the header in all the places , because its not perfectly fixed and has problems probably
+Need to add option to add video from My PC in the admin panel where we will edit or add movies or videos and (video link will be option) same goes for picture (or thumbnail)
+I want all the payment problems to be fixed please

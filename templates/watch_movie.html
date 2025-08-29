@@ -1,0 +1,436 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - Watch{% endblock %}
+
+{% block head %}
+<style>
+    body {
+        background-color: #000;
+        color: #fff;
+        overflow-x: hidden;
+    }
+    
+    .watch-container {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%; /* 16:9 Aspect Ratio */
+        background-color: #000;
+    }
+    
+    .watch-container video,
+    .watch-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .video-controls {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+        padding: 20px;
+        box-sizing: border-box;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .watch-container:hover .video-controls {
+        opacity: 1;
+    }
+    
+    .control-buttons {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .control-buttons button {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .control-buttons button:hover {
+        transform: scale(1.2);
+    }
+    
+    .progress-container {
+        flex-grow: 1;
+        height: 5px;
+        background-color: rgba(255,255,255,0.3);
+        border-radius: 5px;
+        cursor: pointer;
+        position: relative;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        background-color: #e50914;
+        border-radius: 5px;
+        width: 0%;
+    }
+    
+    .time-display {
+        color: #fff;
+        font-size: 0.9rem;
+        min-width: 80px;
+        text-align: center;
+    }
+    
+    .volume-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .volume-slider {
+        width: 80px;
+        height: 5px;
+        background-color: rgba(255,255,255,0.3);
+        border-radius: 5px;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    
+    .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+    }
+    
+    .movie-info {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+        padding: 20px;
+        box-sizing: border-box;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .watch-container:hover .movie-info {
+        opacity: 1;
+    }
+    
+    .movie-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .back-button {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+    
+    .back-button:hover {
+        text-decoration: underline;
+    }
+    
+    .similar-movies {
+        padding: 40px 20px;
+        background-color: #141414;
+    }
+    
+    .similar-movies h2 {
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+    
+    .movie-card {
+        position: relative;
+        border-radius: 4px;
+        overflow: hidden;
+        transition: transform 0.3s;
+        cursor: pointer;
+        background-color: #181818;
+    }
+    
+    .movie-card:hover {
+        transform: scale(1.05);
+        z-index: 10;
+    }
+    
+    .movie-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    
+    .movie-card-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+        padding: 10px;
+        box-sizing: border-box;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .movie-card:hover .movie-card-overlay {
+        opacity: 1;
+    }
+    
+    .movie-card-title {
+        font-size: 0.9rem;
+        font-weight: bold;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .fullscreen-button {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.2rem;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .watch-container:hover .fullscreen-button {
+        opacity: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .volume-slider {
+            width: 50px;
+        }
+        
+        .time-display {
+            min-width: 60px;
+            font-size: 0.8rem;
+        }
+        
+        .movie-title {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="watch-container" id="watchContainer">
+    {% if movie.video_url.startswith('http') %}
+        <!-- If video is from external URL -->
+        <video id="videoPlayer">
+            <source src="{{ movie.video_url }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    {% else %}
+        <!-- If video is local file -->
+        <video id="videoPlayer">
+            <source src="{{ movie.video_url }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    {% endif %}
+    
+    <div class="movie-info">
+        <button class="back-button" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <div class="movie-title">{{ movie.title }}</div>
+    </div>
+    
+    <button class="fullscreen-button" id="fullscreenBtn">
+        <i class="fas fa-expand"></i>
+    </button>
+    
+    <div class="video-controls" id="videoControls">
+        <div class="control-buttons">
+            <button id="playPauseBtn">
+                <i class="fas fa-play"></i>
+            </button>
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="time-display" id="currentTime">0:00</div>
+            <div class="time-display">/</div>
+            <div class="time-display" id="duration">0:00</div>
+            <div class="volume-control">
+                <button id="muteBtn">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="1">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="similar-movies">
+    <div class="container">
+        <h2>More Like This</h2>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+            {% for movie in similar_movies %}
+            <div class="col">
+                <div class="movie-card" onclick="location.href='{{ url_for('watch_movie', movie_id=movie.id) }}'">
+                    <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                    <div class="movie-card-overlay">
+                        <div class="movie-card-title">{{ movie.title }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const videoPlayer = document.getElementById('videoPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const muteBtn = document.getElementById('muteBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const watchContainer = document.getElementById('watchContainer');
+        
+        // Hide the default video controls
+        videoPlayer.controls = false;
+        
+        // Play/Pause functionality
+        playPauseBtn.addEventListener('click', function() {
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                videoPlayer.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        });
+        
+        // Update progress bar
+        videoPlayer.addEventListener('timeupdate', function() {
+            const percentage = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+            progressBar.style.width = percentage + '%';
+            currentTimeEl.textContent = formatTime(videoPlayer.currentTime);
+        });
+        
+        // Set duration
+        videoPlayer.addEventListener('loadedmetadata', function() {
+            durationEl.textContent = formatTime(videoPlayer.duration);
+        });
+        
+        // Seek functionality
+        progressContainer.addEventListener('click', function(e) {
+            const pos = (e.pageX - progressContainer.offsetLeft) / progressContainer.offsetWidth;
+            videoPlayer.currentTime = pos * videoPlayer.duration;
+        });
+        
+        // Volume control
+        volumeSlider.addEventListener('input', function() {
+            videoPlayer.volume = volumeSlider.value;
+            updateVolumeIcon();
+        });
+        
+        // Mute/Unmute
+        muteBtn.addEventListener('click', function() {
+            videoPlayer.muted = !videoPlayer.muted;
+            updateVolumeIcon();
+        });
+        
+        function updateVolumeIcon() {
+            if (videoPlayer.muted || videoPlayer.volume === 0) {
+                muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            } else if (videoPlayer.volume < 0.5) {
+                muteBtn.innerHTML = '<i class="fas fa-volume-down"></i>';
+            } else {
+                muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            }
+        }
+        
+        // Fullscreen functionality
+        fullscreenBtn.addEventListener('click', function() {
+            if (!document.fullscreenElement) {
+                if (watchContainer.requestFullscreen) {
+                    watchContainer.requestFullscreen();
+                } else if (watchContainer.webkitRequestFullscreen) { /* Safari */
+                    watchContainer.webkitRequestFullscreen();
+                } else if (watchContainer.msRequestFullscreen) { /* IE11 */
+                    watchContainer.msRequestFullscreen();
+                }
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) { /* Safari */
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { /* IE11 */
+                    document.msExitFullscreen();
+                }
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        });
+        
+        // Format time helper function
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // Go back function
+        window.goBack = function() {
+            window.history.back();
+        };
+        
+        // Hide controls when mouse is not moving
+        let controlsTimeout;
+        const videoControls = document.getElementById('videoControls');
+        const movieInfo = document.querySelector('.movie-info');
+        const fullscreenButton = document.querySelector('.fullscreen-button');
+        
+        function showControls() {
+            videoControls.style.opacity = '1';
+            movieInfo.style.opacity = '1';
+            fullscreenButton.style.opacity = '1';
+            
+            clearTimeout(controlsTimeout);
+            controlsTimeout = setTimeout(() => {
+                if (!videoPlayer.paused) {
+                    videoControls.style.opacity = '0';
+                    movieInfo.style.opacity = '0';
+                    fullscreenButton.style.opacity = '0';
+                }
+            }, 3000);
+        }
+        
+        watchContainer.addEventListener('mousemove', showControls);
+        
+        // Initial setup
+        showControls();
+        updateVolumeIcon();
+    });
+</script>
+{% endblock %}

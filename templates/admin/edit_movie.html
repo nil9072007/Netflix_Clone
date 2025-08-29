@@ -1,0 +1,381 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Edit Movie{% endblock %}
+
+{% block head %}
+<style>
+    .upload-container {
+        border: 2px dashed #ccc;
+        border-radius: 5px;
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 15px;
+        transition: border-color 0.3s;
+    }
+    
+    .upload-container:hover {
+        border-color: #e50914;
+    }
+    
+    .upload-container.dragover {
+        border-color: #e50914;
+        background-color: rgba(229, 9, 20, 0.05);
+    }
+    
+    .preview-container {
+        margin-top: 15px;
+        text-align: center;
+    }
+    
+    .preview-container img {
+        max-width: 100%;
+        max-height: 200px;
+        border-radius: 5px;
+    }
+    
+    .progress {
+        height: 20px;
+        margin-top: 10px;
+        display: none;
+    }
+    
+    .tab-content {
+        padding-top: 20px;
+    }
+    
+    .nav-tabs .nav-link {
+        color: #e5e5e5;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #e50914;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Edit Movie: {{ movie.title }}</h1>
+    <a href="{{ url_for('admin.movies') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Movies
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data" id="movieForm">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control") }}
+                        {% if form.title.errors %}
+                            <div class="text-danger">
+                                {% for error in form.title.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows="4") }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">
+                                {% for error in form.description.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.release_year.label(class="form-label") }}
+                            {{ form.release_year(class="form-control") }}
+                            {% if form.release_year.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.release_year.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            {{ form.duration.label(class="form-label") }}
+                            {{ form.duration(class="form-control") }}
+                            {% if form.duration.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.duration.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            {{ form.rating.label(class="form-label") }}
+                            {{ form.rating(class="form-select") }}
+                            {% if form.rating.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.rating.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.category_id.label(class="form-label") }}
+                        {{ form.category_id(class="form-select") }}
+                        {% if form.category_id.errors %}
+                            <div class="text-danger">
+                                {% for error in form.category_id.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Current Poster</label>
+                        <div>
+                            <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+                        </div>
+                    </div>
+                    
+                    <!-- Poster Upload Section -->
+                    <div class="mb-3">
+                        <label class="form-label">Update Poster</label>
+                        <ul class="nav nav-tabs" id="posterTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="poster-url-tab" data-bs-toggle="tab" data-bs-target="#poster-url" type="button" role="tab">URL</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="poster-upload-tab" data-bs-toggle="tab" data-bs-target="#poster-upload" type="button" role="tab">Upload</button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="posterTabContent">
+                            <div class="tab-pane fade show active" id="poster-url" role="tabpanel">
+                                {{ form.poster_url(class="form-control", placeholder="https://example.com/poster.jpg") }}
+                                {% if form.poster_url.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.poster_url.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="preview-container" id="poster-url-preview"></div>
+                            </div>
+                            <div class="tab-pane fade" id="poster-upload" role="tabpanel">
+                                <div class="upload-container" id="poster-upload-area">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                                    <p>Drag & drop your poster image here or click to browse</p>
+                                    {{ form.poster_file(class="form-control d-none") }}
+                                    <button type="button" class="btn btn-outline-secondary mt-2" id="poster-browse-btn">Browse Files</button>
+                                </div>
+                                <div class="preview-container" id="poster-file-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Video Upload Section -->
+                    <div class="mb-3">
+                        <label class="form-label">Update Video</label>
+                        <ul class="nav nav-tabs" id="videoTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="video-url-tab" data-bs-toggle="tab" data-bs-target="#video-url" type="button" role="tab">URL</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="video-upload-tab" data-bs-toggle="tab" data-bs-target="#video-upload" type="button" role="tab">Upload</button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="videoTabContent">
+                            <div class="tab-pane fade show active" id="video-url" role="tabpanel">
+                                {{ form.video_url(class="form-control", placeholder="https://example.com/video.mp4") }}
+                                {% if form.video_url.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.video_url.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="tab-pane fade" id="video-upload" role="tabpanel">
+                                <div class="upload-container" id="video-upload-area">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                                    <p>Drag & drop your video file here or click to browse</p>
+                                    {{ form.video_file(class="form-control d-none") }}
+                                    <button type="button" class="btn btn-outline-secondary mt-2" id="video-browse-btn">Browse Files</button>
+                                </div>
+                                <div class="progress" id="video-progress">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="preview-container" id="video-file-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('admin.movies') }}" class="btn btn-secondary">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Poster URL Preview
+        const posterUrlInput = document.querySelector('#poster_url');
+        const posterUrlPreview = document.querySelector('#poster-url-preview');
+        
+        posterUrlInput.addEventListener('input', function() {
+            const url = this.value;
+            if (url) {
+                posterUrlPreview.innerHTML = `<img src="${url}" alt="Poster Preview" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<p class=\'text-danger\'>Invalid image URL</p>';">`;
+            } else {
+                posterUrlPreview.innerHTML = '';
+            }
+        });
+        
+        // Poster Upload
+        const posterUploadArea = document.querySelector('#poster-upload-area');
+        const posterFileInput = document.querySelector('#poster_file');
+        const posterBrowseBtn = document.querySelector('#poster-browse-btn');
+        const posterFilePreview = document.querySelector('#poster-file-preview');
+        
+        posterBrowseBtn.addEventListener('click', function() {
+            posterFileInput.click();
+        });
+        
+        posterUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        posterUploadArea.addEventListener('dragleave', function() {
+            this.classList.remove('dragover');
+        });
+        
+        posterUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handlePosterFile(files[0]);
+            }
+        });
+        
+        posterFileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                handlePosterFile(this.files[0]);
+            }
+        });
+        
+        function handlePosterFile(file) {
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                posterFilePreview.innerHTML = `<img src="${e.target.result}" alt="Poster Preview">`;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Video Upload
+        const videoUploadArea = document.querySelector('#video-upload-area');
+        const videoFileInput = document.querySelector('#video_file');
+        const videoBrowseBtn = document.querySelector('#video-browse-btn');
+        const videoProgress = document.querySelector('#video-progress');
+        const videoFilePreview = document.querySelector('#video-file-preview');
+        
+        videoBrowseBtn.addEventListener('click', function() {
+            videoFileInput.click();
+        });
+        
+        videoUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        videoUploadArea.addEventListener('dragleave', function() {
+            this.classList.remove('dragover');
+        });
+        
+        videoUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleVideoFile(files[0]);
+            }
+        });
+        
+        videoFileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                handleVideoFile(this.files[0]);
+            }
+        });
+        
+        function handleVideoFile(file) {
+            if (!file.type.match('video.*')) {
+                alert('Please select a video file');
+                return;
+            }
+            
+            // Show progress bar
+            videoProgress.style.display = 'block';
+            
+            // Simulate upload progress
+            let progress = 0;
+            const interval = setInterval(function() {
+                progress += 5;
+                videoProgress.querySelector('.progress-bar').style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    videoFilePreview.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>Video file ready: ${file.name}
+                        </div>
+                    `;
+                }
+            }, 200);
+        }
+        
+        // Form submission
+        const movieForm = document.querySelector('#movieForm');
+        movieForm.addEventListener('submit', function() {
+            const activePosterTab = document.querySelector('#posterTab .nav-link.active').id;
+            const activeVideoTab = document.querySelector('#videoTab .nav-link.active').id;
+            
+            // If using URL tabs, clear the file inputs
+            if (activePosterTab === 'poster-url-tab') {
+                posterFileInput.value = '';
+            }
+            
+            if (activeVideoTab === 'video-url-tab') {
+                videoFileInput.value = '';
+            }
+        });
+    });
+</script>
+{% endblock %}

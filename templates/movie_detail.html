@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block head %}
+<style>
+    .movie-hero {
+        position: relative;
+        height: 70vh;
+        min-height: 500px;
+        background: linear-gradient(to right, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.8) 100%), 
+                    url('{{ movie.poster_url }}');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+    }
+    
+    .movie-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.7) 100%);
+        z-index: 1;
+    }
+    
+    .movie-content {
+        position: relative;
+        z-index: 2;
+        padding: 0 4rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    
+    .movie-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    .movie-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        color: #e5e5e5;
+        font-size: 1.1rem;
+    }
+    
+    .meta-item i {
+        margin-right: 0.5rem;
+        color: #e50914;
+    }
+    
+    .movie-description {
+        font-size: 1.2rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        max-width: 700px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .play-button {
+        background-color: #e50914;
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .play-button:hover {
+        background-color: #f40612;
+        transform: scale(1.05);
+    }
+    
+    .play-button i {
+        margin-right: 0.5rem;
+    }
+    
+    .secondary-button {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 0.8rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .secondary-button:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .secondary-button i {
+        margin-right: 0.5rem;
+    }
+    
+    .details-section {
+        background-color: #141414;
+        padding: 3rem 0;
+    }
+    
+    .details-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: #e5e5e5;
+    }
+    
+    .movie-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .info-card {
+        background-color: #181818;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .info-card h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .info-card p {
+        font-size: 1.1rem;
+        margin: 0;
+        color: #e5e5e5;
+    }
+    
+    .cast-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .cast-member {
+        background-color: #2a2a2a;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        color: #e5e5e5;
+    }
+    
+    .similar-movies {
+        margin-top: 3rem;
+    }
+    
+    .movie-card {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background-color: #181818;
+    }
+    
+    .movie-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        z-index: 10;
+    }
+    
+    .movie-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+    }
+    
+    .movie-card-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        padding: 1.5rem 1rem 1rem;
+        box-sizing: border-box;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .movie-card:hover .movie-card-overlay {
+        opacity: 1;
+    }
+    
+    .movie-card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .movie-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+    
+    .badge {
+        background-color: #e50914;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.8);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .modal-content {
+        background-color: #181818;
+        border-radius: 8px;
+        max-width: 800px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+    }
+    
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #e5e5e5;
+    }
+    
+    .close-button {
+        background: none;
+        border: none;
+        color: #aaa;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    
+    .close-button:hover {
+        color: #fff;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+    }
+    
+    .trailer-container {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%; /* 16:9 Aspect Ratio */
+        background-color: #000;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .trailer-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    @media (max-width: 768px) {
+        .movie-title {
+            font-size: 2.5rem;
+        }
+        
+        .movie-content {
+            padding: 0 1.5rem;
+        }
+        
+        .movie-description {
+            font-size: 1rem;
+        }
+        
+        .action-buttons {
+            justify-content: center;
+        }
+        
+        .play-button, .secondary-button {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Movie Background -->
+<div class="movie-hero">
+    <div class="movie-content">
+        <h1 class="movie-title">{{ movie.title }}</h1>
+        
+        <div class="movie-meta">
+            <div class="meta-item">
+                <i class="fas fa-calendar"></i> {{ movie.release_year }}
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i> {{ movie.duration }} min
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-certificate"></i> {{ movie.rating }}
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-tag"></i> {{ movie.category.name }}
+            </div>
+        </div>
+        
+        <p class="movie-description">{{ movie.description }}</p>
+        
+        <div class="action-buttons">
+            <a href="{{ url_for('watch_movie', movie_id=movie.id) }}" class="play-button">
+                <i class="fas fa-play"></i> Play Now
+            </a>
+            <button class="secondary-button" id="trailerButton">
+                <i class="fas fa-film"></i> Watch Trailer
+            </button>
+            <button class="secondary-button" id="addToListButton">
+                <i class="fas fa-plus"></i> My List
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Details Section -->
+<div class="details-section">
+    <div class="details-container">
+        <div class="movie-info-grid">
+            <div class="info-card">
+                <h3>Genre</h3>
+                <p>{{ movie.category.name }}</p>
+            </div>
+            
+            <div class="info-card">
+                <h3>Release Year</h3>
+                <p>{{ movie.release_year }}</p>
+            </div>
+            
+            <div class="info-card">
+                <h3>Duration</h3>
+                <p>{{ movie.duration }} minutes</p>
+            </div>
+            
+            <div class="info-card">
+                <h3>Rating</h3>
+                <p>{{ movie.rating }}</p>
+            </div>
+        </div>
+        
+        <div class="similar-movies">
+            <h2 class="section-title">More Like This</h2>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+                {% for movie in similar_movies %}
+                <div class="col">
+                    <div class="movie-card" onclick="location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                        <div class="movie-card-overlay">
+                            <div class="movie-card-title">{{ movie.title }}</div>
+                            <div class="movie-card-meta">
+                                <span>{{ movie.release_year }}</span>
+                                <span class="badge">{{ movie.rating }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Trailer Modal -->
+<div class="modal" id="trailerModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Watch Trailer</h3>
+            <button class="close-button" id="closeTrailer">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="trailer-container">
+                <!-- Trailer would be embedded here -->
+                <div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #aaa;">
+                    <div style="text-align: center;">
+                        <i class="fas fa-film fa-3x mb-3"></i>
+                        <p>Trailer not available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add to List Modal -->
+<div class="modal" id="addToListModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Add to My List</h3>
+            <button class="close-button" id="closeAddToList">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>{{ movie.title }} has been added to your list!</p>
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <button class="play-button" id="confirmAddToList">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Trailer Modal
+        const trailerButton = document.getElementById('trailerButton');
+        const trailerModal = document.getElementById('trailerModal');
+        const closeTrailer = document.getElementById('closeTrailer');
+        
+        trailerButton.addEventListener('click', function() {
+            trailerModal.style.display = 'flex';
+        });
+        
+        closeTrailer.addEventListener('click', function() {
+            trailerModal.style.display = 'none';
+        });
+        
+        // Add to List Modal
+        const addToListButton = document.getElementById('addToListButton');
+        const addToListModal = document.getElementById('addToListModal');
+        const closeAddToList = document.getElementById('closeAddToList');
+        const confirmAddToList = document.getElementById('confirmAddToList');
+        
+        addToListButton.addEventListener('click', function() {
+            addToListModal.style.display = 'flex';
+        });
+        
+        closeAddToList.addEventListener('click', function() {
+            addToListModal.style.display = 'none';
+        });
+        
+        confirmAddToList.addEventListener('click', function() {
+            addToListModal.style.display = 'none';
+            // Here you would add the movie to the user's list
+            // For now, we'll just show a success message
+            showNotification('{{ movie.title }} has been added to your list!');
+        });
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === trailerModal) {
+                trailerModal.style.display = 'none';
+            }
+            if (event.target === addToListModal) {
+                addToListModal.style.display = 'none';
+            }
+        });
+        
+        // Notification function
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-success alert-dismissible fade show position-fixed';
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                }, 150);
+            }, 3000);
+        }
+    });
+</script>
+{% endblock %}

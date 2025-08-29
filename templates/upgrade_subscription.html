@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Upgrade Subscription{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Upgrade Subscription</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Current Subscription: Level {{ current_user.subscription_level }}</h5>
+                        <p>Upgrade your subscription to enjoy more features and better quality.</p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        {% if current_user.subscription_level == 1 %}
+                        <div class="col-md-6">
+                            <div class="card text-center border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h5>Level 2</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h3 class="card-title">£7.99<span class="text-muted">/month</span></h3>
+                                    <ul class="list-unstyled mt-3 mb-4">
+                                        <li>Single Device</li>
+                                        <li>Downloads</li>
+                                        <li>Full HD Quality</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card text-center border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h5>Level 3</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h3 class="card-title">£9.99<span class="text-muted">/month</span></h3>
+                                    <ul class="list-unstyled mt-3 mb-4">
+                                        <li>3 Devices</li>
+                                        <li>Downloads</li>
+                                        <li>4K Ultra HD</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% elif current_user.subscription_level == 2 %}
+                        <div class="col-md-12">
+                            <div class="card text-center border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h5>Level 3</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h3 class="card-title">£9.99<span class="text-muted">/month</span></h3>
+                                    <ul class="list-unstyled mt-3 mb-4">
+                                        <li>3 Devices</li>
+                                        <li>Downloads</li>
+                                        <li>4K Ultra HD</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.subscription_level.label(class="form-label") }}
+                            {{ form.subscription_level(class="form-select") }}
+                            {% if form.subscription_level.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.subscription_level.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

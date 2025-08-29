@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Edit User: {{ user.username }}</h1>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Users
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">First Name</label>
+                    <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Subscription Level</label>
+                <select class="form-select" name="subscription_level">
+                    <option value="0" {% if user.subscription_level == 0 %}selected{% endif %}>None</option>
+                    <option value="1" {% if user.subscription_level == 1 %}selected{% endif %}>Level 1</option>
+                    <option value="2" {% if user.subscription_level == 2 %}selected{% endif %}>Level 2</option>
+                    <option value="3" {% if user.subscription_level == 3 %}selected{% endif %}>Level 3</option>
+                </select>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
